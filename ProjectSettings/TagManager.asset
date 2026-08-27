@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 2
+  tags:
+  - collTilemap
+  - player
+  - attackEnemyColl
+  - attackPlayerColl
+  - enemy
+  - dragObject
+  - bagSoltImage
+  - bagImage
+  - skillImage
+  - jumpColl
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - collTilemap
+  - jumpColl
+  - bobyColl
+  - playerattack
+  - EnemtchaseTrigger
+  - enemycoll
+  - enemyAttackTrigger
+  - dragColl
+  - dragTrigger
+  - boomColl
+  - boomTrigger
+  - StableTriangleColl
+  - box
+  - fragmentTrigger
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0

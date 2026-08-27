@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c085d16ba7ed03040afcf6092df333a3, type: 3}
+  m_Name: DamagedPixelBlock
+  m_EditorClassIdentifier: 
+  name: DamagedPixelBlock
+  coolTime: 5
+  timer: 0
+  SkillSoltImage: {fileID: 21300000, guid: 98e1d12b0ef75bc408f69dd0236a320e, type: 3}
+  isCanUse: 1
+  description: "\u7834\u635F\u50CF\u7D20\u5757"
+  pixelBlockPrefab: {fileID: 8759429482313320279, guid: a4b0e19f67729614c971e67dd1aae377, type: 3}

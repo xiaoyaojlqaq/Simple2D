@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3452732921ccf4e46906f15ee8d002fb, type: 3}
+  m_Name: attackPotion
+  m_EditorClassIdentifier: 
+  name: attackPotion
+  maxNumber: 5
+  IconSprite: {fileID: 21300000, guid: 0667ecee1aba9b548b46cef81e7c8959, type: 3}
+  stateImage: {fileID: 21300000, guid: 3e4c9fb81e92e994ab4310ef018c67a0, type: 3}
+  stateImageGameObject: {fileID: 3493629511959124718, guid: 5e3db60260db8e148810db6a09230112, type: 3}
+  description: "\u7EA2\u74F6"
+  increaseAtk: 3
+  time: 20

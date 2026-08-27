@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f2966bbee6853448a11174ee1db7ed1, type: 3}
+  m_Name: basicPix
+  m_EditorClassIdentifier: 
+  name: basicPix
+  coolTime: 20
+  timer: 0
+  SkillSoltImage: {fileID: 21300000, guid: ae4d7a9127f540440a9175dce6fe851b, type: 3}
+  isCanUse: 1
+  description: "\u57FA\u7840\u50CF\u7D20"
+  objects1:
+  - {fileID: 6839535368843704999, guid: e4c3baa223669924aa4a5d6764bcbafa, type: 3}
+  - {fileID: 3704499490606062726, guid: 3726312f8cebe03459e50d1e786c4042, type: 3}
+  - {fileID: 3675355048899478890, guid: 274bf7e61ec7fad4a82d478f5f6be753, type: 3}
+  - {fileID: 4366708126077416964, guid: a77d919229396a84484285c9551a1531, type: 3}
+  - {fileID: 7105030406347931922, guid: 4bb0d1879e1309342a9b1ac3aa8c2d3b, type: 3}
+  - {fileID: 6955091802974827416, guid: 2b89aaacfecd3f9479cb5ad18e2d002a, type: 3}
