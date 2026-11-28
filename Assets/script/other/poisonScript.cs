@@ -5,7 +5,8 @@ using UnityEngine;
 public class poisonScript : MonoBehaviour
 {
     public int atk;
-    bool isExit;
+    readonly HashSet<enemy> affectedEnemies = new HashSet<enemy>();
+
     private void Start()
     {
         StartCoroutine(hurt2());
@@ -15,25 +16,36 @@ public class poisonScript : MonoBehaviour
     {
         if (collision.CompareTag("enemy"))
         {
-            isExit = true;
+            enemy target = collision.GetComponentInParent<enemy>();
+            if (target != null)
+            {
+                affectedEnemies.Remove(target);
+            }
         }
     }
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("enemy"))
         {
-            isExit = false;
-            StartCoroutine(hurt1(collision.GetComponentInParent<enemy>()));
-
+            enemy target = collision.GetComponentInParent<enemy>();
+            if (target != null && affectedEnemies.Add(target))
+            {
+                StartCoroutine(hurt1(target));
+            }
         }
     }
 
-    IEnumerator hurt1(enemy enemy)
+    IEnumerator hurt1(enemy target)
     {
-        while (!isExit)
+        while (target != null && affectedEnemies.Contains(target))
         {
             yield return new WaitForSeconds(1f);
-            enemy.Hurt(atk, Vector2.zero, 0);
+            if (target == null || !affectedEnemies.Contains(target))
+            {
+                yield break;
+            }
+
+            target.Hurt(atk, Vector2.zero, 0);
         }
     }
 

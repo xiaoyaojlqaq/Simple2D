@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class objectBaseInfor : ScriptableObject
 {
-    public string name;
+    public new string name;
     public int maxNumber;
     public Sprite IconSprite;
     public Sprite stateImage;

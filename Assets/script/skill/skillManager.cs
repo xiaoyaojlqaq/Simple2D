@@ -19,9 +19,11 @@ public class skillManager : MonoBehaviour
     private void Awake()
     {
         instance = this;
+        ResolveSkillObjects();
     }
     private void Start()
     {
+        ResolveSkillObjects();
         timer = useTime;
         ResetSkillBar();
     }
@@ -93,6 +95,7 @@ public class skillManager : MonoBehaviour
 
     void UseSkill2(int Index)
     {
+        ResolveSkillObjects();
         if (skillBarList.skillList[Index] != nullSkillInfor)
         {
             if (skillBarList.skillList[Index].isCanUse)
@@ -106,10 +109,51 @@ public class skillManager : MonoBehaviour
         }
     }
 
+    public void ResolveSkillObjects()
+    {
+        if (DynamicCircleGameObject == null)
+        {
+            DynamicCircleGameObject = FindRuntimeGameObject("DynamicCircleObject");
+        }
+
+        if (pentagonPrefab == null)
+        {
+            pentagonPrefab = FindRuntimeGameObject("RigidPentagonObject");
+        }
+    }
+
+    GameObject FindRuntimeGameObject(string objectName)
+    {
+        foreach (GameObject candidate in Resources.FindObjectsOfTypeAll<GameObject>())
+        {
+            if (candidate.name == objectName && candidate.scene.IsValid())
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
     public void DrapSkill(int index,float timer)
     {
+        if (index < 0 || index >= skillBarList.skillList.Count ||
+            player.playerTrans == null)
+        {
+            RefreshSkillBar();
+            return;
+        }
+
         sillInfor sillInfor=skillBarList.skillList[index];
-        GameObject dropSkillObject = Instantiate(Resources.Load<GameObject>("dropObject/" + sillInfor.name),player.playerTrans.position,Quaternion.identity);
+        GameObject dropPrefab = Resources.Load<GameObject>("dropObject/" + sillInfor.name);
+        if (dropPrefab == null)
+        {
+            Debug.LogWarning("Missing skill drop prefab: " + sillInfor.name);
+            RefreshSkillBar();
+            return;
+        }
+
+        GameObject dropSkillObject = Instantiate(dropPrefab, player.playerTrans.position,Quaternion.identity);
         dropSkillObject.GetComponent<Rigidbody2D>().AddForce(player.toward * 450);
         sillInfor.timer = timer;
         skillBarList.skillList[index] = nullSkillInfor;

@@ -11,10 +11,24 @@ public class door : MonoBehaviour
         {
             if (Input.GetKeyDown(KeyCode.F))
             {
-                InventoryManager.instance.keyBarGameobject.SetActive(false);
-                doorManager.instance.enterDoor = enterDoor;
-                LoadScene.instance.LoadScene1(SceneManager.GetActiveScene().buildIndex+1);
-                doorManager.instance.isFinishBeginner = true;
+                SetKeyBarActive(false);
+
+                int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
+                if (LoadScene.instance != null)
+                {
+                    LoadScene.instance.LoadScene1(nextSceneIndex);
+                }
+                else
+                {
+                    SceneManager.LoadScene(nextSceneIndex);
+                }
+
+                if (doorManager.instance != null)
+                {
+                    doorManager.instance.enterDoor = enterDoor;
+                    doorManager.instance.isFinishBeginner = true;
+                }
+
                 gameObject.SetActive(false);
             }
         }
@@ -23,8 +37,12 @@ public class door : MonoBehaviour
     {
         if (collision.CompareTag("player"))
         {
-            doorManager.instance.enterDoor = enterDoor;
-            InventoryManager.instance.keyBarGameobject.SetActive(true);
+            if (doorManager.instance != null)
+            {
+                doorManager.instance.enterDoor = enterDoor;
+            }
+
+            SetKeyBarActive(true);
         }
     }
 
@@ -32,7 +50,16 @@ public class door : MonoBehaviour
     {
         if (collision.CompareTag("player"))
         {
-            InventoryManager.instance.keyBarGameobject.SetActive(false);
+            SetKeyBarActive(false);
+        }
+    }
+
+    void SetKeyBarActive(bool active)
+    {
+        if (InventoryManager.instance != null &&
+            InventoryManager.instance.keyBarGameobject != null)
+        {
+            InventoryManager.instance.keyBarGameobject.SetActive(active);
         }
     }
 }

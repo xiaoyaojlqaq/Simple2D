@@ -8,7 +8,9 @@ public class jumpTrigger : MonoBehaviour
     const string collTliemaptag="collTilemap";
     private void OnCollisionStay2D(Collision2D collision)
     {
-        if (collision.transform.CompareTag(collTliemaptag))
+        if (collision.transform.CompareTag(collTliemaptag) &&
+            player != null && player.rigidbody != null &&
+            player.rigidbody.velocity.y <= 0.1f)
         {
             player.rigidbody.drag = 10;
             player.isCanJump=true;
@@ -16,7 +18,7 @@ public class jumpTrigger : MonoBehaviour
     }
     private void OnCollisionExit2D(Collision2D collision)
     {
-        if (collision.transform.CompareTag(collTliemaptag))
+        if (collision.transform.CompareTag(collTliemaptag) && player != null)
         {
             player.rigidbody.drag = 0;
             player.isCanJump=false;

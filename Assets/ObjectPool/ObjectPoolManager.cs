@@ -22,6 +22,11 @@ public class ObjectPoolManager
 
     public void PutInPool(string poolName,GameObject gameObject)
     {
+        if (gameObject == null || !gameObject.activeSelf)
+        {
+            return;
+        }
+
         gameObject.SetActive(false);
         if (!objectPool.ContainsKey(poolName))
         {

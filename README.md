@@ -3,7 +3,7 @@
 一款 2D 类银河恶魔城横版动作游戏，核心是**近战打击手感**与**几何主题技能系统**。
 个人独立开发，程序、关卡搭建与基础像素美术均由本人完成。
 
-- Unity **2020.3 LTS** · URP 2D · Cinemachine · DOTween · Newtonsoft.Json
+- Unity **2021.3 LTS** · URP 2D · Cinemachine · DOTween
 - 5 个场景 / 78 个业务脚本 / 30 个预制体 / 约 3400 行 C#（不含插件）
 - 5 种敌人 + 1 个 Boss / 6 种道具 / 5 种技能
 
@@ -130,9 +130,10 @@ public static T ReadData<T>(string fileName) where T : class
 public static void DeleteData(string fileName)
 ```
 
-- 用 `JsonUtility` 序列化，写入 `Application.persistentDataPath`。存档只存最小状态（`PlayerData { Vector2 playerPos; int currHP; }`），读档时还原坐标与血量，其余状态由场景自身初始化。
+- 用 `JsonUtility` 序列化，写入 `Application.persistentDataPath`。`playerData` 保存玩家坐标与当前生命值；`inventoryData` 保存背包和快捷栏的物品 ID、数量与槽位顺序。读档时通过物品目录把 ID 还原为对应的 ScriptableObject。
+- 临时药水 Buff 不进入存档，避免重新读档后出现没有计时器的永久增益。
 - **存档动作通过静态事件广播**：`PauseManager` 里定义 `public static event UnityAction saveButton`，`player` 在 `Start` 里 `+=` 订阅、在 `OnDisable` 里 `-=` 退订。UI 按钮只负责 `saveButton?.Invoke()`，完全不知道有哪些对象需要存。
-- 返回主菜单与重开都会先 `DeleteData` 清空 `playerData` 与 `sceneData`，避免带着旧进度进入新游戏。
+- 返回主菜单与重开都会先 `DeleteData` 清空 `playerData`、`inventoryData` 与 `sceneData`，避免带着旧进度进入新游戏。
 
 ---
 
@@ -161,10 +162,12 @@ Assets/
 
 ## 如何运行
 
-1. Unity Hub 安装 **2020.3 LTS**（项目基于 2020.3.48）
+1. Unity Hub 安装 **Unity 2021.3.21f1**（可兼容使用同系列 2021.3 LTS 版本）
 2. 打开仓库根目录，等待资源导入完成
 3. 打开 `Assets/Scenes/startScene.unity`
 4. 进入 Play 模式
+
+场景顺序为：主菜单 `startScene` → 教程关 `BeginnerScene` → 正式关卡 `Scene1` → `scene2` → `Scene3`。
 
 > 首次运行可能需要在 Package Manager 中还原 URP 与 Cinemachine。
 
@@ -172,7 +175,7 @@ Assets/
 
 ## 已知限制
 
-- 存档没有版本号与校验，改动 `PlayerData` 字段结构后旧档会反序列化失败，需要手动删除存档文件（位于 `persistentDataPath`，文件名为 `playerData`，无扩展名）。
+- 存档已经会安全处理空文件和读取异常，并包含基础版本号；后续大幅调整字段结构时仍需要补充迁移逻辑。
 - 敌人没有寻路系统，巡逻为固定点位往返 + 射线悬崖检测，复杂地形下需要手动摆放巡逻点。
 - 音频管理较朴素，音量未做 AudioMixer 分组，只有总音量调节。
 - `Assets/script/other/bulletPool.cs` 是早期预留的对象池脚本，当前版本未接入，子弹仍直接 `Instantiate`。
@@ -183,5 +186,5 @@ Assets/
 
 - [ ] 把子弹与特效接入对象池，减少战斗中的 GC 峰值
 - [ ] 敌人接入 A* 寻路，替换固定点位巡逻
-- [ ] 存档加版本号与字段迁移
+- [ ] 为大版本存档结构补充显式迁移逻辑
 - [ ] 补一套可复用的 UI 动效组件（弹入、淡出、数值滚动）

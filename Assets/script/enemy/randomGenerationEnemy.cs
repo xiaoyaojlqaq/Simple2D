@@ -9,6 +9,11 @@ public class randomGenerationEnemy : MonoBehaviour
     public GameObject[] enemys;
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (!collision.CompareTag("player"))
+        {
+            return;
+        }
+
         if (isDestory)
         {
             Destroy(Instantiate(enemys[Random.Range(0, enemys.Length)], transform.position, Quaternion.identity), destoryTime);

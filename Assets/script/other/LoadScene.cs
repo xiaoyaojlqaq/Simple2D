@@ -41,6 +41,11 @@ public class LoadScene : MonoBehaviour
         //默认分辨率
         Screen.SetResolution(2560, 1600, true);
 
+        if (sceneData == null)
+        {
+            sceneData = new SceneData();
+        }
+
         PauseManager.saveButton += SaveScene;
     }
      void SaveScene()

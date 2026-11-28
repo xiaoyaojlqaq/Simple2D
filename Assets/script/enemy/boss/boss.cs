@@ -13,7 +13,7 @@ public class boss : enemy
     public GameObject sceneAninationCanvas;
     public override void Hurt(int atk, Vector2 toward, float force)
     {
-        if (!isDeath)
+        if (!isDeath && !isHurt)
         {
             isHurt = true;
             currHp -= atk;

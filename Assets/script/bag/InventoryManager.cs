@@ -9,6 +9,7 @@ public class InventoryManager : MonoBehaviour
     public bagList bagList1;
     public bagList bagBar;
     public bombInfor bombInfor;
+    public objectBaseInfor[] itemCatalog;
     public int bagSize;
     public int bagBarSize;
     public objectBaseInfor nullObjectInfor;
@@ -29,19 +30,41 @@ public class InventoryManager : MonoBehaviour
     public GameObject keyBarGameobject;
     //射线检测物品显示按键
     Ray ray;
+    public bool isStatic;
 
 
-    
     private void Awake()
     {
+        if (isStatic)
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            DontDestroyOnLoad(gameObject);
+        }
 
         instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        PauseManager.saveButton -= SaveInventoryData;
     }
     
     void Start()
     {
+        if (player == null)
+        {
+            player = FindObjectOfType<player>();
+        }
+
         UseObjectTimer = 1.5f;
         ResetBagList();
+        LoadInventoryData();
+        PauseManager.saveButton += SaveInventoryData;
     }
     private void Update()
     {
@@ -54,14 +77,8 @@ public class InventoryManager : MonoBehaviour
         bagList1.bag_List.Clear();
         bagBar.bag_List.Clear();
 
-        for(int i = 0; i <= BagGameObject.childCount-1; i++)
-        {
-            Destroy(BagGameObject.GetChild(i).gameObject);
-        }
-        for(int i = 0; i <= bagBarGameObject.childCount-1; i++)
-        {
-            Destroy(bagBarGameObject.GetChild(i).gameObject);
-        }
+        DetachAndDestroyChildren(BagGameObject);
+        DetachAndDestroyChildren(bagBarGameObject);
 
         for (int i = 1; i <= bagSize; i++)
         {
@@ -72,6 +89,16 @@ public class InventoryManager : MonoBehaviour
         {
             Instantiate(bagSolt, bagBarGameObject);
             bagBar.bag_List.Add(new ObjectDetali(0, nullObjectInfor));
+        }
+    }
+
+    void DetachAndDestroyChildren(Transform parent)
+    {
+        for (int i = parent.childCount - 1; i >= 0; i--)
+        {
+            Transform child = parent.GetChild(i);
+            child.SetParent(null, false);
+            Destroy(child.gameObject);
         }
     }
 
@@ -238,7 +265,8 @@ public class InventoryManager : MonoBehaviour
 
      public void RefreshBag()
     {
-        for(int i = 0; i <= bagBarSize-1; i++)
+        int bagBarCount = Mathf.Min(bagBarSize, bagBar.bag_List.Count, bagBarGameObject.childCount);
+        for (int i = 0; i < bagBarCount; i++)
         {
             bagBarGameObject.GetChild(i).GetComponent<Image>().sprite = bagBar.bag_List[i].scriptableObject.IconSprite;
             if (bagBar.bag_List[i].number != 0)
@@ -251,7 +279,8 @@ public class InventoryManager : MonoBehaviour
             }
         }
 
-        for (int i = 0; i <= bagSize - 1; i++)
+        int bagCount = Mathf.Min(bagSize, bagList1.bag_List.Count, BagGameObject.childCount);
+        for (int i = 0; i < bagCount; i++)
         {
             BagGameObject.GetChild(i).GetComponent<Image>().sprite = bagList1.bag_List[i].scriptableObject.IconSprite;
             if (bagList1.bag_List[i].number != 0)
@@ -285,6 +314,13 @@ public class InventoryManager : MonoBehaviour
             changeBagList = bagList1;
         }
         
+        if (currBagList == null || changeBagList == null ||
+            currIndex < 0 || currIndex >= currBagList.bag_List.Count ||
+            ChangeIndex < 0 || ChangeIndex >= changeBagList.bag_List.Count)
+        {
+            return;
+        }
+
         ObjectDetali currObjectDetali = currBagList.bag_List[currIndex];
         ObjectDetali changeObjectDetali = changeBagList.bag_List[ChangeIndex];
         currBagList.bag_List[currIndex] = changeObjectDetali;
@@ -303,9 +339,27 @@ public class InventoryManager : MonoBehaviour
         {
             currBagList = bagList1;
         }
-        GameObject dropGameObject = Instantiate(Resources.Load<GameObject>("dropObject/" + currBagList.bag_List[currIndex].scriptableObject.name), player.playerTrans.position, Quaternion.identity);
+        if (currBagList == null || currIndex < 0 || currIndex >= currBagList.bag_List.Count ||
+            currBagList.bag_List[currIndex].number <= 0 || player == null || player.playerTrans == null)
+        {
+            return;
+        }
+
+        string objectName = currBagList.bag_List[currIndex].scriptableObject.name;
+        GameObject dropPrefab = Resources.Load<GameObject>("dropObject/" + objectName);
+        if (dropPrefab == null)
+        {
+            Debug.LogWarning("Missing drop object prefab: " + objectName);
+            return;
+        }
+
+        GameObject dropGameObject = Instantiate(dropPrefab, player.playerTrans.position, Quaternion.identity);
         dropGameObject.GetComponent<Rigidbody2D>().AddForce(player.toward * 450);
-        dropGameObject.GetComponent<dragTrigger>().objectDetali1.number = currBagList.bag_List[currIndex].number;
+        dragTrigger trigger = dropGameObject.GetComponent<dragTrigger>();
+        if (trigger != null)
+        {
+            trigger.objectDetali1.number = currBagList.bag_List[currIndex].number;
+        }
         currBagList.bag_List[currIndex] = new ObjectDetali(0, nullObjectInfor);
         RefreshBag();
     }
@@ -347,7 +401,14 @@ public class InventoryManager : MonoBehaviour
 
     void UseObject2(int Index)
     {
-        if (bagBar.bag_List[Index].scriptableObject.name != "nullObject"&& bagBar.bag_List[Index].scriptableObject.Use())
+        if (Index < 0 || Index >= bagBar.bag_List.Count)
+        {
+            return;
+        }
+
+        ObjectDetali item = bagBar.bag_List[Index];
+        if (item.number > 0 && item.scriptableObject != null &&
+            item.scriptableObject.name != nullObjectInfor.name && item.scriptableObject.Use())
         {
             bagBar.bag_List[Index].number -= 1;
             if (bagBar.bag_List[Index].number <= 0)
@@ -380,11 +441,120 @@ public class InventoryManager : MonoBehaviour
 
     public void ShowAnnotation(string objectType, string objectDetail)
     {
+        if (annotationTrans == null || Camera.main == null)
+        {
+            return;
+        }
+
         annotationTrans.gameObject.SetActive(true);
         annotationTrans.position = (Vector2)(Camera.main.ScreenToWorldPoint(Input.mousePosition));
         ObjectTypeAnnotation.text = objectType;
         ObjectDetailAnnotation.text = objectDetail;
     }
 
+    public void SaveInventoryData()
+    {
+        InventorySaveData saveData = new InventorySaveData();
+        saveData.bagItems = CreateSlotSaveData(bagList1, bagSize);
+        saveData.quickItems = CreateSlotSaveData(bagBar, bagBarSize);
+        SaveSystem.SaveData("inventoryData", saveData);
+    }
+
+    List<ItemStackSaveData> CreateSlotSaveData(bagList container, int slotCount)
+    {
+        List<ItemStackSaveData> slots = new List<ItemStackSaveData>();
+        int count = container != null ? Mathf.Min(slotCount, container.bag_List.Count) : 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            ObjectDetali item = container.bag_List[i];
+            bool isEmpty = item == null || item.number <= 0 ||
+                           item.scriptableObject == null ||
+                           item.scriptableObject == nullObjectInfor;
+
+            slots.Add(new ItemStackSaveData
+            {
+                itemId = isEmpty ? string.Empty : item.scriptableObject.name,
+                number = isEmpty ? 0 : item.number
+            });
+        }
+
+        return slots;
+    }
+
+    void LoadInventoryData()
+    {
+        InventorySaveData saveData = SaveSystem.ReadData<InventorySaveData>("inventoryData");
+        if (saveData == null)
+        {
+            return;
+        }
+
+        RestoreSlotData(bagList1, bagSize, saveData.bagItems);
+        RestoreSlotData(bagBar, bagBarSize, saveData.quickItems);
+        RefreshBag();
+    }
+
+    void RestoreSlotData(bagList container, int slotCount, List<ItemStackSaveData> savedSlots)
+    {
+        if (container == null || savedSlots == null)
+        {
+            return;
+        }
+
+        int count = Mathf.Min(slotCount, container.bag_List.Count, savedSlots.Count);
+        for (int i = 0; i < count; i++)
+        {
+            ItemStackSaveData savedSlot = savedSlots[i];
+            objectBaseInfor item = savedSlot != null
+                ? FindItemById(savedSlot.itemId)
+                : nullObjectInfor;
+
+            if (savedSlot != null && !string.IsNullOrEmpty(savedSlot.itemId) && item == null)
+            {
+                Debug.LogWarning("Saved inventory item was not found: " + savedSlot.itemId);
+                item = nullObjectInfor;
+            }
+
+            if (item == null || item == nullObjectInfor || savedSlot == null ||
+                savedSlot.number <= 0)
+            {
+                container.bag_List[i] = new ObjectDetali(0, nullObjectInfor);
+                continue;
+            }
+
+            int number = Mathf.Clamp(savedSlot.number, 1, Mathf.Max(1, item.maxNumber));
+            container.bag_List[i] = new ObjectDetali(number, item);
+        }
+    }
+
+    objectBaseInfor FindItemById(string itemId)
+    {
+        if (string.IsNullOrEmpty(itemId))
+        {
+            return nullObjectInfor;
+        }
+
+        if (itemCatalog != null)
+        {
+            foreach (objectBaseInfor item in itemCatalog)
+            {
+                if (item != null && item.name == itemId)
+                {
+                    return item;
+                }
+            }
+        }
+
+        foreach (objectBaseInfor item in Resources.FindObjectsOfTypeAll<objectBaseInfor>())
+        {
+            if (item != null && item.name == itemId)
+            {
+                return item;
+            }
+        }
+
+        return null;
+    }
 
 }

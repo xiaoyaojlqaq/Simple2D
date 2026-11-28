@@ -23,7 +23,7 @@ public class enemy : MonoBehaviour
     public bool isChase;
     public Vector2 walktoward;
     public Vector2 toward;
-    public Rigidbody2D rigidbody;
+    public new Rigidbody2D rigidbody;
     public bool onAttack;
     public float attackTime;//攻击间隔
     public bool isAttack;
@@ -50,11 +50,16 @@ public class enemy : MonoBehaviour
 
     private void Update()
     {
-        if (isDeath)
+        if (isDeath && currState != stateDictionary[StateTpye.Dead])
         {
             TranslateState(StateTpye.Dead);
         }
-        Jump();
+
+        if (!isDeath && !isHurt)
+        {
+            Jump();
+        }
+
         currState.OnUpdate();
     }
 
@@ -116,6 +121,12 @@ public class enemy : MonoBehaviour
 
     void Jump()
     {
+        if (jumpPoint == null || jumpPoint.Length < 2 ||
+            jumpPoint[0] == null || jumpPoint[1] == null)
+        {
+            return;
+        }
+
         Debug.DrawRay(jumpPoint[0].position, toward * jumpRayDistance, Color.red);
         if (!Physics2D.Raycast(jumpPoint[0].position, toward, jumpRayDistance, LayerMask.GetMask("collTilemap")) &&
             Physics2D.Raycast(jumpPoint[1].position, toward, jumpRayDistance, LayerMask.GetMask("collTilemap")))

@@ -23,7 +23,11 @@ public class StateCoolTime : MonoBehaviour
     void Update()
     {
         timer += Time.deltaTime;
-        image.fillAmount = timer / time;
+        if (image != null && time > 0)
+        {
+            image.fillAmount = Mathf.Clamp01(timer / time);
+        }
+
         if (timer >= time)
         {
             ResetPlayerValue();

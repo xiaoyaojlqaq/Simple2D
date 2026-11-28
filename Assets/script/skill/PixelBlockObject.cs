@@ -10,6 +10,7 @@ public class PixelBlockObject : MonoBehaviour
     int reboundNumb;
     public float time;
     public bool isBosspixSquare;
+    bool isReturned;
 
     private void Start()
     {
@@ -17,6 +18,17 @@ public class PixelBlockObject : MonoBehaviour
     }
     private void OnEnable()
     {
+        isReturned = false;
+        reboundNumb = 0;
+        CancelInvoke();
+
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body != null)
+        {
+            body.velocity = Vector2.zero;
+            body.angularVelocity = 0f;
+        }
+
         if (!isBosspixSquare)
             Destroy(gameObject, time);
         else Invoke("PutInPool", time);
@@ -71,6 +83,13 @@ public class PixelBlockObject : MonoBehaviour
 
     public void PutInPool()
     {
+        if (isReturned || !isBosspixSquare || !gameObject.activeSelf)
+        {
+            return;
+        }
+
+        isReturned = true;
+        CancelInvoke();
         ObjectPoolManager.Instance.PutInPool("enemypixSquare", gameObject);
     }
 }

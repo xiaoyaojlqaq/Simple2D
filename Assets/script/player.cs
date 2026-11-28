@@ -9,6 +9,7 @@ using UnityEngine.UI;
 [Serializable]
 public class PlayerData
 {
+    public int version = 1;
     public Vector2 playerPos;
     public int currHP;
 }
@@ -27,9 +28,14 @@ public class player : MonoBehaviour
     public int currAtk;
     public float atkForce;
 
-    [HideInInspector]public Rigidbody2D rigidbody;
+    [HideInInspector]public new Rigidbody2D rigidbody;
     [HideInInspector]public float horizon;
     [HideInInspector]public bool isCanJump;
+    [Header("Jump Feel")]
+    public float jumpBufferTime = 0.12f;
+    public float coyoteTime = 0.08f;
+    float jumpBufferTimer;
+    float coyoteTimer;
     [HideInInspector]bool isAttack;
     [HideInInspector]public Animator animator;
     //攻击僵直
@@ -39,7 +45,7 @@ public class player : MonoBehaviour
     public static Transform playerTrans;
     [HideInInspector]bool isHurt;
     public CinemachineImpulseSource cinemachineImpulseSource;
-    public ParticleSystem particleSystem;
+    public new ParticleSystem particleSystem;
     bool isUseStableTriangleSkill;
     [HideInInspector]public bool isUseSharptriangleSkill;
     public ParticleSystem crashParticle;
@@ -72,15 +78,24 @@ public class player : MonoBehaviour
         rigidbody = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         canDodge = true;
+        if (playerData == null)
+        {
+            playerData = new PlayerData();
+        }
+
         if (!isInBeginnerScene)
         {
-            if (SaveSystem.ReadData<PlayerData>("playerData") != null)
+            PlayerData savedPlayerData = SaveSystem.ReadData<PlayerData>("playerData");
+            if (savedPlayerData != null)
             {
-                playerData = SaveSystem.ReadData<PlayerData>("playerData");
-                currHP = playerData.currHP;
+                playerData = savedPlayerData;
+                currHP = Mathf.Clamp(playerData.currHP, 1, HP);
                 transform.position = playerData.playerPos;
             }
         }
+
+        playerData.currHP = currHP;
+        playerData.playerPos = transform.position;
         PauseManager.saveButton += SavePlayerData;
     }
 
@@ -88,6 +103,7 @@ public class player : MonoBehaviour
     void Update()
     {
         InputTrigger();
+        UpdateJumpTimers();
         if (!isDead&&isMove)
         {
             Dodge();
@@ -149,11 +165,18 @@ public class player : MonoBehaviour
 
     void Jump()
     {
-        if (isCanJump && Input.GetKey(KeyCode.Space))
+        if (jumpBufferTimer > 0f && (isCanJump || coyoteTimer > 0f))
         {
-            rigidbody.AddForce(currJumpForce * Vector2.up);
+            float moveVelocity = rigidbody.velocity.x;
+            float takeoffVelocity = currJumpForce * Time.fixedDeltaTime;
+            rigidbody.velocity = new Vector2(moveVelocity, takeoffVelocity);
+            rigidbody.drag = 0f;
+            isCanJump = false;
+            jumpBufferTimer = 0f;
+            coyoteTimer = 0f;
         }
-        if (isCanJump||isDodge)
+
+        if (isCanJump || isDodge)
         {
             rigidbody.drag = 10;
         }
@@ -203,10 +226,16 @@ public class player : MonoBehaviour
 
     public void Hurt(int atk, Vector2 toward1, float force)
     {
-        if (!isUseStableTriangleSkill && !isUseSharptriangleSkill && !RigidPentagonObject.activeInHierarchy && !isDodge)
+        if (isDead || isHurt || atk < 0)
+        {
+            return;
+        }
+
+        bool isPentagonActive = RigidPentagonObject != null && RigidPentagonObject.activeInHierarchy;
+        if (!isUseStableTriangleSkill && !isUseSharptriangleSkill && !isPentagonActive && !isDodge)
         {
             isHurt = true;
-            currHP -= atk;
+            currHP = Mathf.Max(0, currHP - atk);
             if (currHP <= 0)
             {
                 isDead = true;
@@ -214,20 +243,27 @@ public class player : MonoBehaviour
             }
             playerAudio.playHurtAudio();
             rigidbody.AddForce(toward1 * force, ForceMode2D.Impulse);
-            if (toward1 == Vector2.left)
+            if (particleSystem != null)
             {
-                particleSystem.transform.localScale = new Vector3(1, 1, 1);
-            }
-            else
-            {
-                particleSystem.transform.localScale = new Vector3(-1, 1, 1);
+                if (toward1 == Vector2.left)
+                {
+                    particleSystem.transform.localScale = new Vector3(1, 1, 1);
+                }
+                else
+                {
+                    particleSystem.transform.localScale = new Vector3(-1, 1, 1);
+                }
+
+                particleSystem.Play();
             }
 
-            particleSystem.Play();
-            cameraShake.instance.Shake(cinemachineImpulseSource, toward1, atk);
+            if (cameraShake.instance != null && cinemachineImpulseSource != null)
+            {
+                cameraShake.instance.Shake(cinemachineImpulseSource, toward1, atk);
+            }
             Invoke("resetIsHurt", 0.5f);
         }
-        else if (RigidPentagonObject.activeInHierarchy)
+        else if (isPentagonActive)
         {
             Time.timeScale = 0.3f;
             Time.timeScale += Time.deltaTime * 0.1f;
@@ -249,7 +285,33 @@ public class player : MonoBehaviour
     void InputTrigger()
     {
         horizon = Input.GetAxis("Horizontal");
-        isAttack = Input.GetMouseButton(0) && !EventSystem.current.IsPointerOverGameObject();
+        bool pointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        isAttack = Input.GetMouseButton(0) && !pointerOverUI;
+    }
+
+    void UpdateJumpTimers()
+    {
+        if (!isDead && isMove && Time.timeScale > 0f &&
+            Input.GetKeyDown(KeyCode.Space))
+        {
+            jumpBufferTimer = jumpBufferTime;
+        }
+        else
+        {
+            jumpBufferTimer -= Time.deltaTime;
+        }
+
+        if (isCanJump)
+        {
+            coyoteTimer = coyoteTime;
+        }
+        else
+        {
+            coyoteTimer -= Time.deltaTime;
+        }
+
+        jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer);
+        coyoteTimer = Mathf.Max(0f, coyoteTimer);
     }
 
     void resetIsHurt()
@@ -304,7 +366,7 @@ public class player : MonoBehaviour
             }
 
         }
-        if (!canDodge)
+        if (!canDodge && dobgeImage != null)
         {
             dobgeTimer += Time.deltaTime;
             dobgeImage.fillAmount = (float)(dobgeTimer / dobgeTime);
@@ -320,9 +382,11 @@ public class player : MonoBehaviour
     {
         dobgeTimer = 0;
         yield return new WaitForSeconds(dobgeTime);
-        dobgeImage.fillAmount = 1;
+        if (dobgeImage != null)
+        {
+            dobgeImage.fillAmount = 1;
+        }
         canDodge = true;
-        StopCoroutine(dobgeTimer1());
     }
 
     public void useBasicPixSkill()

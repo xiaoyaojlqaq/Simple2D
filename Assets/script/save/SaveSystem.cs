@@ -5,37 +5,61 @@ using System.IO;
 
 public class SaveSystem
 {
-    //存储
+    public static event System.Action<string> SaveFailed;
+
     public static void SaveData(string fileName,object data)
     {
-        string path = Path.Combine(Application.persistentDataPath, fileName);
-        if (!File.Exists(path))
+        if (data == null)
         {
-            File.Create(path).Close();
+            return;
         }
-        Debug.Log(path);
-        string jsonData = JsonUtility.ToJson(data);
-        File.WriteAllText(path, jsonData);
+
+        try
+        {
+            string path = Path.Combine(Application.persistentDataPath, fileName);
+            string jsonData = JsonUtility.ToJson(data);
+            File.WriteAllText(path, jsonData);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("Could not save " + fileName + ": " + exception.Message);
+            SaveFailed?.Invoke(fileName);
+        }
     }
 
-    //读取
     public static T ReadData<T>(string fileName) where T : class
     {
-        string path = Path.Combine(Application.persistentDataPath, fileName);
-
-        if (File.Exists(path))
+        try
         {
+            string path = Path.Combine(Application.persistentDataPath, fileName);
+            if (!File.Exists(path) || new FileInfo(path).Length == 0)
+            {
+                return null;
+            }
+
             string jsonData = File.ReadAllText(path);
-            T data = JsonUtility.FromJson<T>(jsonData);
-            return data;
+            return JsonUtility.FromJson<T>(jsonData);
         }
-        return null;
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("Could not load " + fileName + ": " + exception.Message);
+            return null;
+        }
     }
 
-    //删除
     public static void DeleteData(string fileName)
     {
-        string path = Path.Combine(Application.persistentDataPath, fileName);
-        File.Delete(path);
+        try
+        {
+            string path = Path.Combine(Application.persistentDataPath, fileName);
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("Could not delete " + fileName + ": " + exception.Message);
+        }
     }
 }

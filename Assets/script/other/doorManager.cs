@@ -22,9 +22,10 @@ public class doorManager : MonoBehaviour
 
     private void Start()
     {
-        if (SaveSystem.ReadData<SceneData>("SceneData") != null)
+        SceneData savedScene = SaveSystem.ReadData<SceneData>("sceneData");
+        if (savedScene != null)
         {
-            isFinishBeginner = SaveSystem.ReadData<SceneData>("SceneData").isFinsihStart;
+            isFinishBeginner = savedScene.isFinsihStart;
         }
     }
 }

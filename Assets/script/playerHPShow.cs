@@ -16,10 +16,28 @@ public class playerHPShow : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (player == null)
+        {
+            if (InventoryManager.instance != null)
+            {
+                player = InventoryManager.instance.player;
+            }
+
+            if (player == null)
+            {
+                player = FindObjectOfType<player>();
+            }
+        }
+
         Show();
     }
     void Show()
     {
-        image.fillAmount = (float)player.currHP / (float)player.HP;
+        if (player == null || image == null || player.HP <= 0)
+        {
+            return;
+        }
+
+        image.fillAmount = Mathf.Clamp01((float)player.currHP / player.HP);
     }
 }

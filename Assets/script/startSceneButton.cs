@@ -14,22 +14,18 @@ public class startSceneButton : MonoBehaviour
 
     private void Start()
     {
-        try
+        if (TryGetSavedSceneIndex(out _))
         {
-            if (SaveSystem.ReadData<SceneData>("sceneData") != null && 
-                SaveSystem.ReadData<SceneData>("sceneData").currScene != default(int))
+            SetStartText("继续");
+            SceneData savedScene = SaveSystem.ReadData<SceneData>("sceneData");
+            if (doorManager.instance != null)
             {
-                startText.text = "继续";
-                doorManager.instance.isFinishBeginner=SaveSystem.ReadData<SceneData>("sceneData").isFinsihStart;
-            }
-            else
-            {
-                startText.text = "开始";
+                doorManager.instance.isFinishBeginner = savedScene.isFinsihStart;
             }
         }
-        catch
+        else
         {
-            startText.text = "开始";
+            SetStartText("开始");
         }
     }
 
@@ -52,19 +48,35 @@ public class startSceneButton : MonoBehaviour
     }
     public void StartButton()
     {
-        if (!doorManager.instance.isFinishBeginner)
+        if (TryGetSavedSceneIndex(out int savedSceneIndex))
         {
-            LoadScene.instance.LoadScene1(1);
+            LoadScene.instance.LoadScene1(savedSceneIndex);
+            return;
         }
-        else
+
+        LoadScene.instance.LoadScene1(
+            doorManager.instance.isFinishBeginner ? 2 : 1);
+    }
+
+    bool TryGetSavedSceneIndex(out int sceneIndex)
+    {
+        sceneIndex = 0;
+        SceneData savedScene = SaveSystem.ReadData<SceneData>("sceneData");
+        if (savedScene == null || savedScene.currScene <= 0 ||
+            savedScene.currScene >= SceneManager.sceneCountInBuildSettings)
         {
-            if (SaveSystem.ReadData<SceneData>("sceneData") != null &&
-                SaveSystem.ReadData<SceneData>("sceneData").currScene != default(int))
-            {
-                LoadScene.instance.LoadScene1(SaveSystem.ReadData<SceneData>("sceneData").currScene);
-                return;
-            }
-            LoadScene.instance.LoadScene1(2);
+            return false;
+        }
+
+        sceneIndex = savedScene.currScene;
+        return true;
+    }
+
+    void SetStartText(string text)
+    {
+        if (startText != null)
+        {
+            startText.text = text;
         }
     }
 

@@ -16,7 +16,7 @@ public class enemy2 : enemy
 
     public override void Hurt(int atk, Vector2 toward, float force)
     {
-        if (!isDeath)
+        if (!isDeath && !isHurt)
         {
             isHurt = true;
             currHp -= atk;

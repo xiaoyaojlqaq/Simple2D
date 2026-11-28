@@ -8,7 +8,20 @@ public class DynamicCircleSkill : sillInfor
 {
     public override void Use()
     {
+        skillManager manager = skillManager.instance;
+        if (manager == null)
+        {
+            return;
+        }
+
+        manager.ResolveSkillObjects();
+        if (manager.DynamicCircleGameObject == null)
+        {
+            Debug.LogWarning("DynamicCircleObject is missing from the scene.");
+            return;
+        }
+
         base.Use();
-        skillManager.instance.DynamicCircleGameObject.SetActive(true);
+        manager.DynamicCircleGameObject.SetActive(true);
     }
 }

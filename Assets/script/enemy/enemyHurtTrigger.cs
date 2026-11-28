@@ -10,6 +10,11 @@ public class enemyHurtTrigger : MonoBehaviour
         if (collision.CompareTag("attackEnemyColl"))
         {
             Atk atk= collision.GetComponent<Atk>();
+            if (atk == null || enemy == null)
+            {
+                return;
+            }
+
             atk.GetInfor();
             enemy.Hurt(atk.atk,atk.toward,atk.force);
         }

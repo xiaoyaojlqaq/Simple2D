@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class sillInfor : ScriptableObject
 {
-    public string name;
+    public new string name;
     public int coolTime;
     public float timer;
     public Sprite SkillSoltImage;

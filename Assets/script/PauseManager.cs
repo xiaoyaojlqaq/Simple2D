@@ -42,8 +42,7 @@ public class PauseManager : MonoBehaviour
     public void ReturnToMeun()
     {
         AudioManager.instance.playPressButtonAudio();
-        SaveSystem.DeleteData("playerData");
-        SaveSystem.DeleteData("sceneData");
+        SaveGame();
         try
         {
             DontDestryObejct.instance.destryObjects();
@@ -61,13 +60,18 @@ public class PauseManager : MonoBehaviour
         DontDestryObejct.instance.destryObjects();
         SaveSystem.DeleteData("playerData");
         SaveSystem.DeleteData("sceneData");
+        SaveSystem.DeleteData("inventoryData");
         LoadScene.instance.LoadScene1(0);
 
     }
 
     public void SaveData()
     {
+        SaveGame();
+    }
+
+    void SaveGame()
+    {
         saveButton?.Invoke();
-        Debug.Log(saveButton);
     }
 }

@@ -9,7 +9,20 @@ public class RigidPentagonSkill : sillInfor
    // public bool isHasPentagon;
     public override void Use()
     {
+        skillManager manager = skillManager.instance;
+        if (manager == null)
+        {
+            return;
+        }
+
+        manager.ResolveSkillObjects();
+        if (manager.pentagonPrefab == null)
+        {
+            Debug.LogWarning("RigidPentagonObject is missing from the scene.");
+            return;
+        }
+
         base.Use();
-        skillManager.instance.pentagonPrefab.SetActive(true);
+        manager.pentagonPrefab.SetActive(true);
     }
 }
